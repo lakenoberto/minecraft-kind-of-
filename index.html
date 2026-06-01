@@ -3,51 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modular Voxel Engine</title>
+    <title>Ultimate Voxel Engine Pro: Modded Edition</title>
     <style>
-        body { margin: 0; overflow: hidden; background-color: #050508; user-select: none; font-family: 'Segoe UI', sans-serif; }
+        body { margin: 0; overflow: hidden; background-color: #0c0c14; user-select: none; font-family: 'Segoe UI', system-ui, sans-serif; }
         canvas { display: block; width: 100vw; height: 100vh; }
-        #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: rgba(255, 255, 255, 0.8); font-size: 24px; pointer-events: none; z-index: 5; display: none; }
+        #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: rgba(255, 255, 255, 0.9); font-size: 28px; font-weight: 300; pointer-events: none; z-index: 5; display: none; }
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
         ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
 
-        /* --- NEW: MAIN MENU (ROBLOX STYLE) --- */
+        /* --- MAIN MENU --- */
         #mainMenu {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: linear-gradient(135deg, #1e1e28 0%, #0d0d12 100%);
+            background: linear-gradient(135deg, #161624 0%, #05050a 100%);
             display: flex; flex-direction: column; justify-content: center; align-items: center;
             z-index: 20000;
         }
-        #mainMenu h1 { color: #fff; font-size: 48px; letter-spacing: 4px; margin-bottom: 40px; text-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        #mainMenu h1 { color: #fff; font-size: 52px; letter-spacing: 6px; margin-bottom: 40px; text-shadow: 0 6px 15px rgba(0,0,0,0.6); font-weight: 800; text-align: center; line-height: 1.2; }
+        
+        .menu-btn-container { display: flex; gap: 20px; }
         .menu-btn {
-            background: #007aff; color: white; border: none; padding: 15px 40px;
-            font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer;
-            transition: transform 0.2s, background 0.2s; box-shadow: 0 4px 15px rgba(0,122,255,0.4);
+            color: white; border: none; padding: 18px 40px;
+            font-size: 18px; font-weight: bold; border-radius: 30px; cursor: pointer;
+            transition: transform 0.2s, background 0.2s; letter-spacing: 1px;
         }
-        .menu-btn:hover { background: #0060c8; transform: scale(1.05); }
+        .menu-btn.survival { background: #007aff; box-shadow: 0 5px 20px rgba(0,122,255,0.4); }
+        .menu-btn.survival:hover { background: #0063cc; transform: scale(1.05); }
+        .menu-btn.creative { background: #ff9500; box-shadow: 0 5px 20px rgba(255,149,0,0.4); }
+        .menu-btn.creative:hover { background: #e08400; transform: scale(1.05); }
 
-        /* --- NEW: HOTBAR INVENTORY --- */
+        /* --- HOTBAR INVENTORY --- */
         #hotbar {
             position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            display: none; gap: 10px; padding: 10px; background: rgba(0, 0, 0, 0.5);
-            border-radius: 12px; backdrop-filter: blur(8px); border: 2px solid rgba(255,255,255,0.1);
-            z-index: 100;
+            display: none; gap: 6px; padding: 6px; background: rgba(16, 16, 20, 0.75);
+            border-radius: 12px; backdrop-filter: blur(15px); border: 2px solid rgba(255,255,255,0.12);
+            z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
         }
         .hotbar-slot {
-            width: 40px; height: 40px; background: rgba(255,255,255,0.1);
-            border: 2px solid transparent; border-radius: 8px; display: flex;
-            justify-content: center; align-items: center; font-weight: bold; color: white;
-            cursor: pointer; transition: all 0.2s ease;
+            width: 56px; height: 56px; background: rgba(255,255,255,0.05);
+            border: 3px solid transparent; border-radius: 8px; display: flex;
+            flex-direction: column; justify-content: center; align-items: center;
+            cursor: pointer; transition: all 0.15s ease; position: relative;
         }
-        .hotbar-slot.active { border-color: #ff3b30; transform: scale(1.1); box-shadow: 0 0 15px rgba(255,59,48,0.5); }
+        .hotbar-slot.active { border-color: #4cd964; transform: scale(1.08) translateY(-4px); background: rgba(255,255,255,0.18); box-shadow: 0 5px 15px rgba(76,217,100,0.4); }
+        .slot-key { position: absolute; top: 2px; left: 4px; font-size: 10px; color: rgba(255,255,255,0.4); font-weight: bold; }
+        .slot-label { font-size: 9px; color: #fff; text-align: center; margin-top: 2px; max-width: 52px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+        .slot-count { position: absolute; bottom: 2px; right: 4px; font-size: 11px; color: #fff; font-weight: bold; text-shadow: 1px 1px 2px #000; }
 
-        /* Survival HUD (Adjusted position to be above hotbar) */
+        /* HUD Status Bars */
         #survivalHud {
-            position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
-            display: none; gap: 50px; pointer-events: none; z-index: 1000;
-            background: rgba(0, 0, 0, 0.4); padding: 8px 20px; border-radius: 30px; backdrop-filter: blur(4px);
+            position: fixed; bottom: 98px; left: 50%; transform: translateX(-50%);
+            display: none; gap: 60px; pointer-events: none; z-index: 1000;
+            background: rgba(0, 0, 0, 0.4); padding: 8px 24px; border-radius: 30px; backdrop-filter: blur(4px);
         }
+        #blockTracker {
+            position: fixed; bottom: 100px; left: 20px; color: rgba(255,255,255,0.7);
+            font-size: 14px; background: rgba(0,0,0,0.6); padding: 8px 14px; border-radius: 6px;
+            font-family: monospace; display: none; z-index: 100; border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* --- CHEST STORAGE INTERFACE --- */
+        #chestGui {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 400px; background: rgba(20, 20, 30, 0.95); backdrop-filter: blur(25px);
+            border: 2px solid #ff9500; border-radius: 14px; padding: 20px; color: white;
+            display: none; flex-direction: column; z-index: 25000; box-shadow: 0 30px 70px rgba(0,0,0,0.8);
+        }
+        .chest-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 15px 0; justify-content: center; }
+        .chest-cell {
+            background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px; padding: 12px 6px; text-align: center; cursor: pointer; transition: background 0.2s;
+        }
+        .chest-cell:hover { background: rgba(255,149,0,0.25); border-color: #ff9500; }
+
+        /* MOD CONTROL STYLING */
+        .mod-toggle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .mod-switch { position: relative; display: inline-block; width: 44px; height: 22px; }
+        .mod-switch input { opacity: 0; width: 0; height: 0; }
+        .mod-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #3a3a3c; transition: .3s; border-radius: 22px; }
+        .mod-slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .mod-slider { background-color: #4cd964; }
+        input:checked + .mod-slider:before { transform: translateX(22px); }
     </style>
     <script type="importmap">
         {
@@ -61,56 +97,121 @@
 <body>
 
     <div id="mainMenu">
-        <h1>VOXEL ENGINE PROTOTYPE</h1>
-        <button class="menu-btn" id="playBtn">PLAY</button>
+        <h1>VOXEL ENGINE:<br><span style="color:#ff9500;">HYPER MODDED ENGINE</span></h1>
+        <div class="menu-btn-container">
+            <button class="menu-btn survival" id="playSurvivalBtn">SURVIVAL MODE</button>
+            <button class="menu-btn creative" id="playCreativeBtn">CREATIVE MODE</button>
+        </div>
     </div>
 
     <div id="crosshair">+</div>
-
-    <div id="hotbar">
-        </div>
+    <div id="blockTracker">Mined Blocks: <span id="minedCount">0</span></div>
+    <div id="hotbar"></div>
 
     <div id="survivalHud">
-        <div style="color: #ff2d55; font-size: 22px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6)); letter-spacing: 2px;">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</div>
-        <div style="color: #ff9500; font-size: 22px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6)); letter-spacing: 2px;">🍗🍗🍗🍗🍗🍗🍗🍗🍗🍗</div>
+        <div style="color: #ff2d55; font-size: 20px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.7)); letter-spacing: 2px;">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</div>
+        <div style="color: #ff9500; font-size: 20px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.7)); letter-spacing: 2px;">🍗🍗🍗🍗🍗🍗🍗🍗🍗🍗</div>
     </div>
 
-    <div id="engineMenu" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 440px; background: rgba(18, 18, 24, 0.85); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); color: #f1f1f5; padding: 24px; display: none; z-index: 10000; box-sizing: border-box;">
-        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 14px; margin-bottom: 20px;">
-            <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #ff3b30;">ENGINE CONFIG</h2>
+    <div id="chestGui">
+        <h3 style="margin:0; font-size:18px; color:#ff9500; text-align:center; letter-spacing:1px;">🧰 SPAWN REWARD STORAGE</h3>
+        <p style="font-size:11px; text-align:center; color:#8e8e93; margin:4px 0 12px 0;">Click an item supply drop to claim it into your active inventory hotbar</p>
+        <div class="chest-grid" id="chestGridSlots"></div>
+        <button id="closeChestBtn" style="width:100%; padding:10px; margin-top:5px; background:#ff9500; border:none; color:white; font-weight:bold; border-radius:6px; cursor:pointer;">CLOSE STORAGE LID</button>
+    </div>
+
+    <div id="engineMenu" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 440px; max-height:85vh; overflow-y:auto; background: rgba(18, 18, 26, 0.92); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; box-shadow: 0 25px 60px rgba(0,0,0,0.7); color: #f1f1f5; padding: 24px; display: none; z-index: 10000; box-sizing: border-box;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 14px; margin-bottom: 16px;">
+            <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #4cd964;">ENGINE MOD DASHBOARD</h2>
             <div style="font-size: 12px; background: rgba(255,255,255,0.06); padding: 4px 10px; border-radius: 20px;">
-                FPS: <span id="telemetryFps" style="color: #4cd964; font-weight: bold;">--</span> | Chunks: <span id="telemetryChunks">0</span>
+                FPS: <span id="telemetryFps" style="color: #4cd964; font-weight: bold;">--</span>
             </div>
         </div>
-        <button id="toggleModeBtn" style="width: 100%; padding: 12px; background: #007aff; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; margin-bottom: 20px;">
+        
+        <button id="toggleModeBtn" style="width: 100%; padding: 12px; background: #007aff; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; margin-bottom: 16px; transition: background 0.2s;">
             CURRENT MODE: SURVIVAL
         </button>
-        <h3 style="font-size: 12px; text-transform: uppercase; color: #8e8e93; margin-bottom: 10px;">Graphics & Performance</h3>
-        <div style="background: rgba(0, 0, 0, 0.25); border-radius: 10px; padding: 14px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.03);">
-            <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px;">
-                <label style="font-size: 13px; color: #aeaeb2;">Graphics Profile</label>
-                <select id="graphicsPresetSelect" style="width: 100%; padding: 10px; background: rgba(30, 30, 40, 0.9); color: #fff; border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; cursor: pointer;">
-                    <option value="pretty" selected>pretty</option>
-                    <option value="meh">meh</option>
-                    <option value="pixle">pixle</option>
-                    <option value="potato">potato</option>
-                </select>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px;">
-                <div style="display: flex; justify-content: space-between; font-size: 12px; color: #aeaeb2;">
-                    <span>Render Distance</span><span id="distanceVal">3 Chunks</span>
+
+        <h3 style="font-size: 12px; text-transform: uppercase; color: #ff9500; margin-bottom: 8px; letter-spacing: 0.5px;">Loaded Server-Side Mods</h3>
+        <div style="background: rgba(255, 149, 0, 0.06); border-radius: 10px; padding: 12px; margin-bottom: 16px; border: 1px solid rgba(255,149,0,0.15);">
+            <div class="mod-toggle-row">
+                <div>
+                    <strong style="font-size:13px; display:block;">X-Ray Vision Mod</strong>
+                    <span style="font-size:10px; color:#8e8e93;">Turns stone translucent to locate diamond veins</span>
                 </div>
-                <input type="range" id="renderDistanceSlider" min="2" max="6" value="3" style="width: 100%; cursor: pointer;">
+                <label class="mod-switch"><input type="checkbox" id="modXray"><span class="mod-slider"></span></label>
+            </div>
+            <div class="mod-toggle-row">
+                <div>
+                    <strong style="font-size:13px; display:block;">Survival Jetpack Mod</strong>
+                    <span style="font-size:10px; color:#8e8e93;">Hold Spacebar to fly upward while retaining HUD bars</span>
+                </div>
+                <label class="mod-switch"><input type="checkbox" id="modJetpack"><span class="mod-slider"></span></label>
+            </div>
+            <div class="mod-toggle-row">
+                <div>
+                    <strong style="font-size:13px; display:block;">Nuclear Bomb Mod</strong>
+                    <span style="font-size:10px; color:#8e8e93;">Increases standard placed TNT blast volume by 400%</span>
+                </div>
+                <label class="mod-switch"><input type="checkbox" id="modMegaTnt"><span class="mod-slider"></span></label>
+            </div>
+            <div class="mod-toggle-row" style="border:none; margin:0; padding:4px 0 0 0;">
+                <div>
+                    <strong style="font-size:13px; display:block;">Freeze Orbit Mod</strong>
+                    <span style="font-size:10px; color:#8e8e93;">Stops the automated day/night solar orbit clock</span>
+                </div>
+                <label class="mod-switch"><input type="checkbox" id="modFreezeTime"><span class="mod-slider"></span></label>
             </div>
         </div>
-        <div style="margin-top: 15px; font-size: 11px; color: #8e8e93; text-align: center;">Press <span style="color:#ff3b30; font-weight:bold;">E</span> to close menu</div>
+
+        <h3 style="font-size: 12px; text-transform: uppercase; color: #8e8e93; margin-bottom: 8px; letter-spacing: 0.5px;">Engine Core Settings</h3>
+        <div style="background: rgba(0, 0, 0, 0.3); border-radius: 10px; padding: 14px; border: 1px solid rgba(255,255,255,0.04);">
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: #aeaeb2;">
+                    <span>Base Movement Pace</span><span id="speedVal">0.05</span>
+                </div>
+                <input type="range" id="speedSlider" min="0.02" max="0.30" step="0.01" value="0.05" style="width: 100%; cursor: pointer;">
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="font-size: 12px; color: #aeaeb2;">Graphics Profile Level</label>
+                <select id="graphicsPresetSelect" style="width: 100%; padding: 8px; background: rgba(30, 30, 42, 0.95); color: #fff; border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; cursor: pointer; font-size:12px;">
+                    <option value="classic-craft" selected>classic-craft (Nostalgic Fog)</option>
+                    <option value="pretty">pretty (Smooth High-Res)</option>
+                    <option value="potato">potato (Max Performance)</option>
+                </select>
+            </div>
+        </div>
+        <div style="margin-top: 15px; font-size: 11px; color: #8e8e93; text-align: center;">Press <span style="color:#4cd964; font-weight:bold;">E</span> to safely resume simulation gameplay</div>
     </div>
 
     <script type="module">
         import * as THREE from 'three';
         import { createNoise2D, createNoise3D } from 'simplex-noise';
 
-        // --- WORLD MANAGER ---
+        const activeMods = {
+            xray: false,
+            jetpack: false,
+            nuclearTnt: false,
+            freezeTime: false
+        };
+
+        // --- CHEAT ENGINE ---
+        let lastOPress = 0;
+        function activateAdmin() {
+            if (!worldManager) return;
+            // Grant Items
+            worldManager.hotbarItems.forEach(item => {
+                worldManager.inventory[item] = 999;
+            });
+            buildHotbarUI();
+            
+            // Visual confirmation
+            const tracker = document.getElementById('blockTracker');
+            tracker.style.display = 'block';
+            tracker.innerHTML = '<span style="color:#ff9500; font-weight:bold;">ADMIN: CHEATS ENABLED</span>';
+            console.log("Admin Mode: Active");
+        }
+
         class WorldManager {
             constructor(scene, renderDistance = 3) {
                 this.scene = scene;
@@ -121,24 +222,42 @@
                 this.noise3D = createNoise3D();
                 this.blockGeometry = new THREE.BoxGeometry(1, 1, 1);
                 
-                // Added 'Chest' to block types
-                this.blockTypes = ['Grass', 'Dirt', 'Stone', 'Sand', 'Wood', 'Leaves', 'Bedrock', 'Chest'];
+                this.blockTypes = [
+                    'Grass', 'Dirt', 'Stone', 'Sand', 'Wood', 'Leaves', 'Bedrock', 'Chest',
+                    'Coal_Ore', 'Iron_Ore', 'Gold_Ore', 'Diamond_Ore', 'Planks', 'Glass', 'Brick', 'Obsidian', 'TNT'
+                ];
+                
+                this.hotbarItems = ['Grass', 'Dirt', 'Stone', 'Planks', 'Glass', 'Brick', 'Obsidian', 'Wood', 'TNT'];
+                this.currentHotbarIndex = 0;
+                this.brokenBlocks = new Set();
                 this.materials = {};
+                
+                this.inventory = {};
+                this.hotbarItems.forEach(item => { this.inventory[item] = 30; });
+                this.inventory['Chest'] = 0;
+
+                this.chestStorage = [
+                    { name: 'Planks', count: 64 },
+                    { name: 'Glass', count: 32 },
+                    { name: 'TNT', count: 16 },
+                    { name: 'Stone', count: 64 }
+                ];
 
                 this.blockTypes.forEach(type => {
                     const texture = this.createBlockTexture(type);
-                    this.materials[type] = new THREE.MeshStandardMaterial({
-                        map: texture, roughness: type === 'Leaves' ? 0.6 : 0.9
-                    });
+                    const matConfig = { map: texture, roughness: 0.95, metalness: 0.0 };
+                    
+                    if (type === 'Glass') {
+                        matConfig.transparent = true;
+                        matConfig.opacity = 0.45;
+                        matConfig.roughness = 0.1;
+                    }
+                    this.materials[type] = new THREE.MeshStandardMaterial(matConfig);
                 });
 
-                this.currentMaterial = this.materials['Grass'];
+                this.currentMaterial = this.materials[this.hotbarItems[0]];
                 this.placedBlocksGroup = new THREE.Group();
                 this.scene.add(this.placedBlocksGroup);
-
-                // Initialize Hotbar Data
-                this.hotbarItems = ['Grass', 'Dirt', 'Stone', 'Wood', 'Leaves'];
-                this.currentHotbarIndex = 0;
             }
 
             createBlockTexture(type) {
@@ -150,21 +269,41 @@
                     for (let y = 0; y < 16; y++) {
                         let r, g, b;
                         const rand = Math.random();
+                        const applyStoneBase = () => { const gray = 100 + rand*20; r = gray; g = gray; b = gray; };
+
                         switch(type) {
-                            case 'Grass': r = 75 + rand*20; g = 140 + rand*25; b = 45 + rand*15; break;
-                            case 'Dirt':  r = 115 + rand*20; g = 75 + rand*15; b = 45 + rand*10; break;
-                            case 'Stone': const gray = 105 + rand*20; r = gray; g = gray; b = gray; break;
-                            case 'Sand':  r = 220 + rand*15; g = 200 + rand*15; b = 145 + rand*10; break;
-                            case 'Wood':  const bark = (x===0||x===15||y===0||y===15)?80:135; r=bark+rand*15; g=bark-45+rand*10; b=bark-75+rand*10; break;
-                            case 'Leaves': r = 45 + rand*15; g = 115 + rand*20; b = 35 + rand*10; break;
-                            case 'Bedrock': const d = rand > 0.5 ? 20 + rand*15 : 55 + rand*20; r = d; g = d; b = d; break;
-                            // Custom texture for the Chest
-                            case 'Chest': 
-                                if (x > 1 && x < 14 && y > 1 && y < 14) {
-                                    r = 150; g = 100; b = 50; // Brown center
-                                } else {
-                                    r = 50; g = 50; b = 50; // Iron border
-                                }
+                            case 'Grass': r = 70 + rand*20; g = 135 + rand*25; b = 40 + rand*15; break;
+                            case 'Dirt':  r = 110 + rand*15; g = 70 + rand*15; b = 40 + rand*10; break;
+                            case 'Stone': applyStoneBase(); break;
+                            case 'Sand':  r = 225 + rand*15; g = 205 + rand*15; b = 140 + rand*10; break;
+                            case 'Wood':  const bark = (x===0||x===15||y===0||y===15)?75:130; r=bark+rand*15; g=bark-45+rand*10; b=bark-75+rand*10; break;
+                            case 'Leaves': r = 40 + rand*15; g = 110 + rand*25; b = 30 + rand*10; break;
+                            case 'Bedrock': const d = rand > 0.5 ? 15 + rand*10 : 45 + rand*15; r = d; g = d; b = d; break;
+                            case 'Chest': r = (x===0||x===15||y===0||y===15)?90:150; g=r===90?60:100; b=r===90?30:50; break;
+                            case 'Coal_Ore':    applyStoneBase(); if(Math.random()>0.82){ r=25; g=25; b=25; } break;
+                            case 'Iron_Ore':    applyStoneBase(); if(Math.random()>0.84){ r=210; g=160; b=130; } break;
+                            case 'Gold_Ore':    applyStoneBase(); if(Math.random()>0.86){ r=240; g=200; b=30; } break;
+                            case 'Diamond_Ore': applyStoneBase(); if(Math.random()>0.87){ r=90; g=220; b=255; } break;
+                            case 'Planks':
+                                const isBorder = (y % 4 === 0 || x === 0 || x === 15);
+                                r = isBorder ? 110 : 160 + rand*15; g = isBorder ? 75 : 115 + rand*12; b = isBorder ? 45 : 70 + rand*10;
+                                break;
+                            case 'Glass':
+                                const frame = (x===0||x===15||y===0||y===15);
+                                r = frame ? 200 : 255; g = frame ? 230 : 255; b = frame ? 255 : 255;
+                                break;
+                            case 'Brick':
+                                const brickLines = (y % 4 === 0 || (y < 4 && x === 8) || (y >= 4 && y < 8 && x === 3));
+                                r = brickLines ? 190 : 160 + rand*15; g = brickLines ? 190 : 65 + rand*10; b = brickLines ? 190 : 55 + rand*10;
+                                break;
+                            case 'Obsidian':
+                                r = 20 + rand * 15; g = 15 + rand * 10; b = 30 + rand * 20;
+                                break;
+                            case 'TNT':
+                                const midBand = (y >= 5 && y <= 10);
+                                r = midBand ? 240 : 220 + rand * 25;
+                                g = midBand ? 240 : 20 + rand * 20;
+                                b = midBand ? 240 : 20 + rand * 20;
                                 break;
                         }
                         ctx.fillStyle = `rgb(${Math.floor(r)},${Math.floor(g)},${Math.floor(b)})`;
@@ -179,28 +318,149 @@
 
             getChunkKey(cx, cz) { return `${cx},${cz}`; }
             getHeight(x, z) {
-                let elevation = this.noise2D(x * 0.015, z * 0.015) * 12;
+                let elevation = this.noise2D(x * 0.015, z * 0.015) * 11;
                 return Math.floor(elevation) + 10;
             }
 
-            placeUserBlock(position) {
+            isSolid(x, y, z) {
+                const bx = Math.floor(x);
+                const by = Math.floor(y);
+                const bz = Math.floor(z);
+
+                if (this.brokenBlocks.has(`${bx},${by},${bz}`)) return false;
+
+                for (let i = 0; i < this.placedBlocksGroup.children.length; i++) {
+                    const child = this.placedBlocksGroup.children[i];
+                    if (Math.floor(child.position.x) === bx && Math.floor(child.position.y) === by && Math.floor(child.position.z) === bz) {
+                        return true;
+                    }
+                }
+
+                if (by < 0) return true; 
+                const surfaceY = this.getHeight(bx, bz);
+                if (by <= surfaceY) {
+                    if (by === 0) return true; 
+                    if (by < surfaceY - 3 && this.noise3D(bx * 0.07, by * 0.13, bz * 0.07) > 0.46) return false; 
+                    return true;
+                }
+                return false;
+            }
+
+            placeUserBlock(position, ignoreInventory = false, blockTypeOverride = null) {
                 const gridX = Math.floor(position.x) + 0.5;
                 const gridY = Math.floor(position.y) + 0.5;
                 const gridZ = Math.floor(position.z) + 0.5;
-                const newBlock = new THREE.Mesh(this.blockGeometry, this.currentMaterial);
+                
+                if(this.isSolid(gridX, gridY, gridZ)) return;
+
+                const selectedItem = blockTypeOverride || this.hotbarItems[this.currentHotbarIndex];
+                const materialToUse = blockTypeOverride ? this.materials[blockTypeOverride] : this.currentMaterial;
+                
+                if (currentMode === 'SURVIVAL' && !ignoreInventory) {
+                    if (this.inventory[selectedItem] <= 0) return;
+                    this.inventory[selectedItem]--;
+                }
+
+                const newBlock = new THREE.Mesh(this.blockGeometry, materialToUse);
                 newBlock.position.set(gridX, gridY, gridZ);
+                newBlock.blockType = selectedItem; 
                 this.placedBlocksGroup.add(newBlock);
             }
             
-            // Allow breaking blocks (specifically the chest)
             breakUserBlock(intersectedMesh) {
-                if (intersectedMesh.material === this.materials['Chest']) {
-                    console.log("Chest Broken! Loot acquired.");
-                    // Could add logic here to unlock items in the hotbar later
+                const type = intersectedMesh.blockType;
+                if (type === 'TNT') {
+                    this.detonateExplosiveCharge(intersectedMesh.position);
+                    this.placedBlocksGroup.remove(intersectedMesh);
+                    return;
+                }
+
+                if (type && this.inventory[type] !== undefined) {
+                    this.inventory[type]++;
                 }
                 this.placedBlocksGroup.remove(intersectedMesh);
-                // Also need to handle instanced meshes if you want to break natural blocks, 
-                // but for now, we'll just remove manually placed ones to keep performance high.
+                this.registerMineCount();
+            }
+
+            mineWorldBlock(instancedMesh, instanceId) {
+                const matrix = new THREE.Matrix4();
+                instancedMesh.getMatrixAt(instanceId, matrix);
+                
+                const blockWorldPos = new THREE.Vector3();
+                blockWorldPos.setFromMatrixPosition(matrix);
+
+                const bx = Math.floor(blockWorldPos.x);
+                const by = Math.floor(blockWorldPos.y);
+                const bz = Math.floor(blockWorldPos.z);
+
+                this.brokenBlocks.add(`${bx},${by},${bz}`);
+
+                const type = instancedMesh.blockType;
+                if (type && this.inventory[type] !== undefined) {
+                    this.inventory[type]++;
+                }
+
+                const hideMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
+                instancedMesh.setMatrixAt(instanceId, hideMatrix);
+                instancedMesh.instanceMatrix.needsUpdate = true;
+                
+                this.registerMineCount();
+            }
+
+            detonateExplosiveCharge(pos) {
+                const radius = activeMods.nuclearTnt ? 7.0 : 3.2;
+                for (const [key, chunkGroup] of this.chunks.entries()) {
+                    chunkGroup.children.forEach(mesh => {
+                        if (mesh instanceof THREE.InstancedMesh) {
+                            const dummyMatrix = new THREE.Matrix4();
+                            const instancePos = new THREE.Vector3();
+                            let matrixChanged = false;
+
+                            for (let i = 0; i < mesh.count; i++) {
+                                mesh.getMatrixAt(i, dummyMatrix);
+                                instancePos.setFromMatrixPosition(dummyMatrix);
+                                
+                                if (instancePos.distanceTo(pos) <= radius) {
+                                    const mx = Math.floor(instancePos.x);
+                                    const my = Math.floor(instancePos.y);
+                                    const mz = Math.floor(instancePos.z);
+                                    
+                                    this.brokenBlocks.add(`${mx},${my},${mz}`);
+                                    const hideMatrix = new THREE.Matrix4().makeScale(0,0,0);
+                                    mesh.setMatrixAt(i, hideMatrix);
+                                    matrixChanged = true;
+                                }
+                            }
+                            if(matrixChanged) mesh.instanceMatrix.needsUpdate = true;
+                        }
+                    });
+                }
+
+                for (let i = this.placedBlocksGroup.children.length - 1; i >= 0; i--) {
+                    const block = this.placedBlocksGroup.children[i];
+                    if (block.position.distanceTo(pos) <= radius) {
+                        this.placedBlocksGroup.remove(block);
+                    }
+                }
+                this.registerMineCount();
+            }
+
+            toggleXrayVisionShader(enabled) {
+                const hiddenOpacity = enabled ? 0.25 : 1.0;
+                const coreBases = ['Stone', 'Dirt', 'Grass', 'Sand'];
+                coreBases.forEach(matKey => {
+                    if (this.materials[matKey]) {
+                        this.materials[matKey].transparent = enabled;
+                        this.materials[matKey].opacity = hiddenOpacity;
+                        this.materials[matKey].needsUpdate = true;
+                    }
+                });
+            }
+
+            registerMineCount() {
+                const el = document.getElementById('blockTracker');
+                el.style.display = 'block';
+                document.getElementById('minedCount').innerText = this.brokenBlocks.size;
             }
 
             generateChunk(cx, cz) {
@@ -212,12 +472,9 @@
                 const positionsByBlock = {};
                 this.blockTypes.forEach(b => positionsByBlock[b] = []);
 
-                // Create the Starter Chest near the spawn point (0,0)
                 if (cx === 0 && cz === 0) {
                     const spawnY = this.getHeight(0, 0);
-                    this.currentMaterial = this.materials['Chest'];
-                    this.placeUserBlock(new THREE.Vector3(0, spawnY + 1, 3)); 
-                    this.currentMaterial = this.materials['Grass']; // reset
+                    this.placeUserBlock(new THREE.Vector3(0, spawnY + 1, 3), true, 'Chest'); 
                 }
 
                 for (let x = 0; x < this.chunkSize; x++) {
@@ -227,19 +484,29 @@
                         const surfaceY = this.getHeight(worldX, worldZ);
 
                         for (let y = 0; y <= surfaceY; y++) {
+                            if (this.brokenBlocks.has(`${worldX},${y},${worldZ}`)) continue;
+
                             if (y === 0) { positionsByBlock['Bedrock'].push(new THREE.Vector3(worldX, y, worldZ)); continue; }
-                            if (this.noise3D(worldX * 0.07, y * 0.13, worldZ * 0.07) > 0.46) continue;
+                            if (y < surfaceY - 3 && this.noise3D(worldX * 0.07, y * 0.13, worldX * 0.07) > 0.46) continue; 
 
                             if (y === surfaceY) {
                                 if (surfaceY <= 7) positionsByBlock['Sand'].push(new THREE.Vector3(worldX, y, worldZ));
                                 else {
                                     positionsByBlock['Grass'].push(new THREE.Vector3(worldX, y, worldZ));
-                                    if (Math.abs(this.noise2D(worldX * 0.7, worldZ * 0.7)) > 0.89 && x > 2 && x < 13 && z > 2 && z < 13) {
+                                    if (Math.abs(this.noise2D(worldX * 0.7, worldZ * 0.7)) > 0.91 && x > 2 && x < 13 && z > 2 && z < 13) {
                                         this.spawnTree(worldX, y + 1, worldZ, positionsByBlock);
                                     }
                                 }
-                            } else if (y > surfaceY - 3) positionsByBlock['Dirt'].push(new THREE.Vector3(worldX, y, worldZ));
-                            else positionsByBlock['Stone'].push(new THREE.Vector3(worldX, y, worldZ));
+                            } else if (y > surfaceY - 3) {
+                                positionsByBlock['Dirt'].push(new THREE.Vector3(worldX, y, worldZ));
+                            } else {
+                                const oreRoll = Math.random();
+                                if (oreRoll < 0.04) {
+                                    positionsByBlock['Diamond_Ore'].push(new THREE.Vector3(worldX, y, worldZ));
+                                } else {
+                                    positionsByBlock['Stone'].push(new THREE.Vector3(worldX, y, worldZ));
+                                }
+                            }
                         }
                     }
                 }
@@ -249,9 +516,11 @@
                     const positions = positionsByBlock[blockType];
                     if (positions.length === 0) return;
                     const mesh = new THREE.InstancedMesh(this.blockGeometry, this.materials[blockType], positions.length);
+                    mesh.blockType = blockType; 
+                    
                     const dummy = new THREE.Object3D();
                     for (let i = 0; i < positions.length; i++) {
-                        dummy.position.copy(positions[i]);
+                        dummy.position.set(positions[i].x + 0.5, positions[i].y + 0.5, positions[i].z + 0.5);
                         dummy.updateMatrix();
                         mesh.setMatrixAt(i, dummy.matrix);
                     }
@@ -264,13 +533,19 @@
 
             spawnTree(tx, ty, tz, positionsByBlock) {
                 const height = 4 + Math.floor(Math.random() * 2);
-                for (let h = 0; h < height; h++) positionsByBlock['Wood'].push(new THREE.Vector3(tx, ty + h, tz));
+                for (let h = 0; h < height; h++) {
+                    if (!this.brokenBlocks.has(`${tx},${ty+h},${tz}`)) {
+                        positionsByBlock['Wood'].push(new THREE.Vector3(tx, ty + h, tz));
+                    }
+                }
                 const leafTop = ty + height;
                 for (let lx = -2; lx <= 2; lx++) {
                     for (let lz = -2; lz <= 2; lz++) {
                         for (let ly = -2; ly <= 1; ly++) {
+                            const wx = tx + lx, wy = leafTop + ly, wz = tz + lz;
+                            if (this.brokenBlocks.has(`${wx},${wy},${wz}`)) continue;
                             if (Math.abs(lx) + Math.abs(ly) + Math.abs(lz) <= 4) {
-                                positionsByBlock['Leaves'].push(new THREE.Vector3(tx + lx, leafTop + ly, tz + lz));
+                                positionsByBlock['Leaves'].push(new THREE.Vector3(wx, wy, wz));
                             }
                         }
                     }
@@ -284,150 +559,218 @@
 
                 for (let x = -this.renderDistance; x <= this.renderDistance; x++) {
                     for (let z = -this.renderDistance; z <= this.renderDistance; z++) {
-                        const cx = playerChunkX + x;
-                        const cz = playerChunkZ + z;
-                        this.generateChunk(cx, cz);
-                        activeKeys.add(this.getChunkKey(cx, cz));
+                        activeKeys.add(this.getChunkKey(playerChunkX + x, playerChunkZ + z));
+                        this.generateChunk(playerChunkX + x, playerChunkZ + z);
                     }
                 }
 
                 for (const [key, chunkGroup] of this.chunks.entries()) {
                     if (!activeKeys.has(key)) {
                         this.scene.remove(chunkGroup);
-                        chunkGroup.traverse((obj) => { if (obj.geometry) obj.geometry.dispose(); });
                         this.chunks.delete(key);
                     }
                 }
             }
             
             clearAllChunks() {
-                for (const [key, chunkGroup] of this.chunks.entries()) {
-                    this.scene.remove(chunkGroup);
-                    chunkGroup.traverse((obj) => { if (obj.geometry) obj.geometry.dispose(); });
-                }
+                for (const [key, chunkGroup] of this.chunks.entries()) { this.scene.remove(chunkGroup); }
                 this.chunks.clear();
             }
         }
 
-        // --- GLOBAL SETUP & CORE LOOP ---
-        let scene, camera, renderer, worldManager;
+        // --- GLOBAL VARIABLES ---
+        let scene, camera, renderer, worldManager, ambientLight, dirLight;
         let keys = {};
         let isMenuOpen = false;
+        let isChestOpen = false;
         let isGameStarted = false;
 
-        // Gamemode Physics Tracking
         let currentMode = 'SURVIVAL'; 
         let verticalVelocity = 0;
         let isGrounded = false;
         let yaw = 0, pitch = 0;
-        const mouseSensitivity = 0.002;
+        const mouseSensitivity = 0.0022;
 
-        // --- THE SPEED FIXES ---
-        const walkSpeed = 0.08;     // DRAMATICALLY REDUCED from 0.22/0.4
-        const flySpeed = 0.15;      // Slower fly speed
-        const gravityForce = -0.01; // Softer gravity
-        const jumpForce = 0.20;     // Adjusted jump height
+        let walkSpeed = 0.05;       
+        const flySpeed = 0.16;      
+        const gravityForce = -0.005; 
+        const jumpForce = 0.13;     
+
+        let timeOfDay = 1.0; 
+        let targetFps = 60;
+        let lastFrameTime = 0;
+        let frameCount = 0;
+        let lastFpsUpdate = 0;
 
         function init() {
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x7ec0ee);
-            scene.fog = new THREE.FogExp2(0x7ec0ee, 0.015);
-
+            
             camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.set(0, 30, 0); // Spawn directly above 0,0 where the chest is
-
-            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer = new THREE.WebGLRenderer({ antialias: false }); 
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             document.body.appendChild(renderer.domElement);
 
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
             scene.add(ambientLight);
-            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
             dirLight.position.set(20, 40, 20);
             scene.add(dirLight);
 
             worldManager = new WorldManager(scene, 3);
             
-            // Build the UI Hotbar
+            applyGraphicsPreset('classic-craft');
             buildHotbarUI();
 
             renderer.domElement.addEventListener('click', () => {
-                if (isGameStarted && !isMenuOpen) renderer.domElement.requestPointerLock();
+                if (isGameStarted && !isMenuOpen && !isChestOpen) renderer.domElement.requestPointerLock();
             });
 
             document.addEventListener('mousemove', (e) => {
                 if (document.pointerLockElement === renderer.domElement) {
                     yaw -= e.movementX * mouseSensitivity;
                     pitch -= e.movementY * mouseSensitivity;
-                    pitch = Math.max(-Math.PI/2 + 0.01, Math.min(Math.PI/2 - 0.01, pitch));
+                    pitch = Math.max(-Math.PI/2 + 0.03, Math.min(Math.PI/2 - 0.03, pitch));
                     camera.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
                 }
             });
 
-            // Handle Block Placement / Breaking
             const raycaster = new THREE.Raycaster();
             const centerScreen = new THREE.Vector2(0, 0);
 
             window.addEventListener('mousedown', (e) => {
                 if (document.pointerLockElement === renderer.domElement) {
                     raycaster.setFromCamera(centerScreen, camera);
+                    const intersects = raycaster.intersectObjects(scene.children, true);
                     
-                    // Left Click to Place
-                    if (e.button === 0) { 
-                        const intersects = raycaster.intersectObjects(scene.children, true);
-                        if (intersects.length > 0) {
-                            const hit = intersects[0];
+                    if (intersects.length > 0) {
+                        const hit = intersects[0];
+                        if (hit.distance > 7.5) return; 
+
+                        const targetBlockType = hit.object.blockType || (hit.object.parent === worldManager.placedBlocksGroup ? hit.object.blockType : null);
+                        
+                        if (e.button === 2) { 
+                            if (targetBlockType === 'Chest') {
+                                document.exitPointerLock();
+                                openChestStorageInterface();
+                                return;
+                            }
                             const placePos = hit.point.clone().add(hit.face.normal.clone().multiplyScalar(0.5));
                             worldManager.placeUserBlock(placePos);
+                            buildHotbarUI();
                         }
-                    }
-                    // Right Click to Break (specifically targeted at the PlacedBlocksGroup)
-                    else if (e.button === 2) { 
-                        const intersects = raycaster.intersectObjects(worldManager.placedBlocksGroup.children, true);
-                        if (intersects.length > 0) {
-                            worldManager.breakUserBlock(intersects[0].object);
+                        else if (e.button === 0) { 
+                            if (hit.object.parent === worldManager.placedBlocksGroup) {
+                                worldManager.breakUserBlock(hit.object);
+                            } 
+                            else if (hit.object instanceof THREE.InstancedMesh) {
+                                if (targetBlockType === 'Chest') {
+                                    document.exitPointerLock();
+                                    openChestStorageInterface();
+                                    return;
+                                }
+                                worldManager.mineWorldBlock(hit.object, hit.instanceId);
+                            }
+                            buildHotbarUI();
                         }
                     }
                 }
             });
 
+            window.addEventListener('contextmenu', e => e.preventDefault());
             window.addEventListener('resize', onWindowResize);
             setupInputListeners();
             setupMenuLogic();
-            animate();
+            
+            requestAnimationFrame(animate);
+        }
+
+        function openChestStorageInterface() {
+            isChestOpen = true;
+            const slotsContainer = document.getElementById('chestGridSlots');
+            slotsContainer.innerHTML = '';
+
+            worldManager.chestStorage.forEach((item, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'chest-cell';
+                cell.innerHTML = `
+                    <div style="font-weight:bold; font-size:12px; color:#ff9500;">${item.name}</div>
+                    <div style="font-size:11px; margin-top:2px;">Qty: ${item.count}</div>
+                `;
+                cell.addEventListener('click', () => {
+                    if (item.count > 0) {
+                        const amountToWithdraw = Math.min(item.count, 16);
+                        worldManager.inventory[item.name] = (worldManager.inventory[item.name] || 0) + amountToWithdraw;
+                        item.count -= amountToWithdraw;
+                        buildHotbarUI();
+                        openChestStorageInterface(); 
+                    }
+                });
+                slotsContainer.appendChild(cell);
+            });
+
+            document.getElementById('chestGui').style.display = 'flex';
+        }
+
+        function closeChestStorageInterface() {
+            isChestOpen = false;
+            document.getElementById('chestGui').style.display = 'none';
+            renderer.domElement.click();
         }
 
         function buildHotbarUI() {
             const hotbarEl = document.getElementById('hotbar');
-            const colors = { Grass:'#4caf50', Dirt:'#8b5a2b', Stone:'#7e7e7e', Wood:'#614126', Leaves:'#2e7d32' };
+            hotbarEl.innerHTML = '';
+            
+            const slotColors = { 
+                Grass:'#55b843', Dirt:'#86572b', Stone:'#7a7a7a', Planks:'#b98e59', 
+                Glass:'#aee0f3', Brick:'#c15849', Obsidian:'#1d122b', Wood:'#66472b', TNT:'#d63a3a' 
+            };
             
             worldManager.hotbarItems.forEach((item, index) => {
                 const slot = document.createElement('div');
-                slot.className = `hotbar-slot ${index === 0 ? 'active' : ''}`;
-                slot.innerHTML = `<div style="width: 24px; height: 24px; background: ${colors[item]}; border-radius: 4px;"></div>`;
+                slot.className = `hotbar-slot ${index === worldManager.currentHotbarIndex ? 'active' : ''}`;
+                
+                const countVal = (currentMode === 'SURVIVAL') ? worldManager.inventory[item] : '∞';
+                
+                slot.innerHTML = `
+                    <span class="slot-key">${index + 1}</span>
+                    <div style="width:24px; height:24px; background:${slotColors[item] || '#fff'}; border-radius:4px; box-shadow:inset 0 0 5px rgba(0,0,0,0.4);"></div>
+                    <span class="slot-label">${item}</span>
+                    <span class="slot-count">${countVal}</span>
+                `;
                 hotbarEl.appendChild(slot);
             });
         }
 
         function updateHotbarSelection(index) {
+            if(index < 0 || index >= worldManager.hotbarItems.length) return;
             worldManager.currentHotbarIndex = index;
-            const slots = document.querySelectorAll('.hotbar-slot');
-            slots.forEach(s => s.classList.remove('active'));
-            slots[index].classList.add('active');
             
-            const selectedItem = worldManager.hotbarItems[index];
-            worldManager.currentMaterial = worldManager.materials[selectedItem];
+            const slots = document.querySelectorAll('.hotbar-slot');
+            slots.forEach((s, idx) => {
+                if(idx === index) s.classList.add('active');
+                else s.classList.remove('active');
+            });
+            
+            worldManager.currentMaterial = worldManager.materials[worldManager.hotbarItems[index]];
         }
 
         function setupInputListeners() {
             window.addEventListener('keydown', (e) => {
+                // Cheat detection
+                if (e.key.toLowerCase() === 'o') {
+                    const now = Date.now();
+                    if (now - lastOPress < 500) activateAdmin();
+                    lastOPress = now;
+                }
+
                 if (!isGameStarted) return;
                 keys[e.code] = true;
                 
-                // Engine Config Menu Toggle
                 if (e.code === 'KeyE') {
                     e.preventDefault();
+                    if(isChestOpen) { closeChestStorageInterface(); return; }
+                    
                     isMenuOpen = !isMenuOpen;
                     const menu = document.getElementById('engineMenu');
                     if (isMenuOpen) {
@@ -439,106 +782,222 @@
                     }
                 }
 
-                // Number keys for hotbar selection
-                if (e.key >= '1' && e.key <= '5') {
+                if (e.key >= '1' && e.key <= '9') {
                     updateHotbarSelection(parseInt(e.key) - 1);
                 }
             });
             window.addEventListener('keyup', (e) => { keys[e.code] = false; });
             
-            // Scroll wheel for hotbar
             window.addEventListener('wheel', (e) => {
-                if (!isGameStarted || isMenuOpen) return;
-                if (e.deltaY > 0) {
-                    let nextIndex = (worldManager.currentHotbarIndex + 1) % worldManager.hotbarItems.length;
-                    updateHotbarSelection(nextIndex);
-                } else if (e.deltaY < 0) {
-                    let prevIndex = (worldManager.currentHotbarIndex - 1 + worldManager.hotbarItems.length) % worldManager.hotbarItems.length;
-                    updateHotbarSelection(prevIndex);
-                }
+                if (!isGameStarted || isMenuOpen || isChestOpen) return;
+                let idx = worldManager.currentHotbarIndex;
+                idx = e.deltaY > 0 ? (idx + 1) % worldManager.hotbarItems.length : (idx - 1 + worldManager.hotbarItems.length) % worldManager.hotbarItems.length;
+                updateHotbarSelection(idx);
             });
         }
 
-        function setupMenuLogic() {
-            // Main Menu Play Button
-            document.getElementById('playBtn').addEventListener('click', () => {
-                document.getElementById('mainMenu').style.display = 'none';
-                document.getElementById('crosshair').style.display = 'block';
-                document.getElementById('hotbar').style.display = 'flex';
-                document.getElementById('survivalHud').style.display = currentMode === 'SURVIVAL' ? 'flex' : 'none';
-                isGameStarted = true;
-                renderer.domElement.click(); // Auto lock mouse
-            });
+        function launchWorld(selectedMode) {
+            currentMode = selectedMode;
+            yaw = 0; pitch = 0;
+            camera.quaternion.setFromEuler(new THREE.Euler(0, 0, 0));
+            verticalVelocity = 0;
+            isGrounded = true;
 
-            // Config Menu Toggles
+            if (currentMode === 'SURVIVAL') {
+                worldManager.hotbarItems.forEach(item => { worldManager.inventory[item] = 30; });
+            }
+
+            const spawnHeight = worldManager.getHeight(0, 0);
+            camera.position.set(0.5, spawnHeight + 3, 0.5);
+
+            worldManager.clearAllChunks();
+            worldManager.updateChunks(0, 0);
+
+            const toggleModeBtn = document.getElementById('toggleModeBtn');
+            const survivalHud = document.getElementById('survivalHud');
+            
+            if (currentMode === 'SURVIVAL') {
+                toggleModeBtn.innerText = 'CURRENT MODE: SURVIVAL';
+                toggleModeBtn.style.background = '#007aff';
+                survivalHud.style.display = 'flex';
+            } else {
+                toggleModeBtn.innerText = 'CURRENT MODE: CREATIVE FLY';
+                toggleModeBtn.style.background = '#e03636';
+                survivalHud.style.display = 'none';
+            }
+
+            buildHotbarUI();
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('crosshair').style.display = 'block';
+            document.getElementById('hotbar').style.display = 'flex';
+            document.getElementById('blockTracker').style.display = 'block';
+            
+            isGameStarted = true;
+            renderer.domElement.click();
+        }
+
+        function setupMenuLogic() {
+            document.getElementById('playSurvivalBtn').addEventListener('click', () => launchWorld('SURVIVAL'));
+            document.getElementById('playCreativeBtn').addEventListener('click', () => launchWorld('CREATIVE_FLY'));
+            document.getElementById('closeChestBtn').addEventListener('click', closeChestStorageInterface);
+
             const toggleModeBtn = document.getElementById('toggleModeBtn');
             const survivalHud = document.getElementById('survivalHud');
             
             toggleModeBtn.addEventListener('click', () => {
-                if (currentMode === 'CREATIVE') {
+                if (currentMode === 'SURVIVAL') {
+                    currentMode = 'CREATIVE_WALK';
+                    toggleModeBtn.innerText = 'CURRENT MODE: CREATIVE WALK';
+                    toggleModeBtn.style.background = '#ff9500';
+                    survivalHud.style.display = 'none';
+                } else if (currentMode === 'CREATIVE_WALK') {
+                    currentMode = 'CREATIVE_FLY';
+                    toggleModeBtn.innerText = 'CURRENT MODE: CREATIVE FLY';
+                    toggleModeBtn.style.background = '#e03636';
+                    survivalHud.style.display = 'none';
+                } else {
                     currentMode = 'SURVIVAL';
                     toggleModeBtn.innerText = 'CURRENT MODE: SURVIVAL';
                     toggleModeBtn.style.background = '#007aff';
                     survivalHud.style.display = 'flex';
                     verticalVelocity = 0;
-                } else {
-                    currentMode = 'CREATIVE';
-                    toggleModeBtn.innerText = 'CURRENT MODE: CREATIVE FLY';
-                    toggleModeBtn.style.background = '#ff3b30';
-                    survivalHud.style.display = 'none';
+                    worldManager.hotbarItems.forEach(item => { worldManager.inventory[item] = 30; });
                 }
+                buildHotbarUI();
             });
 
-            document.getElementById('graphicsPresetSelect').addEventListener('change', (e) => {
-                const choice = e.target.value;
-                if (choice === 'pretty') { renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); scene.fog.density = 0.015; }
-                else if (choice === 'meh') { renderer.setPixelRatio(1.0); scene.fog.density = 0.025; }
-                else if (choice === 'pixle') { renderer.setPixelRatio(0.35); scene.fog.density = 0.03; }
-                else if (choice === 'potato') {
-                    renderer.setPixelRatio(0.15); scene.fog.density = 0.05;
-                    worldManager.renderDistance = 2; worldManager.clearAllChunks();
-                }
-                onWindowResize();
+            document.getElementById('modXray').addEventListener('change', (e) => {
+                activeMods.xray = e.target.checked;
+                worldManager.toggleXrayVisionShader(activeMods.xray);
             });
+            document.getElementById('modJetpack').addEventListener('change', (e) => { activeMods.jetpack = e.target.checked; });
+            document.getElementById('modMegaTnt').addEventListener('change', (e) => { activeMods.nuclearTnt = e.target.checked; });
+            document.getElementById('modFreezeTime').addEventListener('change', (e) => { activeMods.freezeTime = e.target.checked; });
+
+            const speedSlider = document.getElementById('speedSlider');
+            const speedVal = document.getElementById('speedVal');
+            speedSlider.addEventListener('input', (e) => {
+                walkSpeed = parseFloat(e.target.value);
+                speedVal.innerText = walkSpeed.toFixed(2);
+            });
+
+            document.getElementById('graphicsPresetSelect').addEventListener('change', (e) => applyGraphicsPreset(e.target.value));
         }
 
-        function processMovement() {
-            if (!isGameStarted || isMenuOpen) return;
-            
-            const speed = currentMode === 'SURVIVAL' ? walkSpeed : flySpeed;
-            const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-            const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
-            
-            forward.y = 0; forward.normalize();
-            right.y = 0; right.normalize();
+        function applyGraphicsPreset(choice) {
+            if (!scene) return;
+            if (choice === 'classic-craft') {
+                renderer.setPixelRatio(window.devicePixelRatio);
+                scene.background = new THREE.Color(0x5caaff);
+                scene.fog = new THREE.FogExp2(0x5caaff, 0.009);
+                ambientLight.intensity = 0.85;
+            } else if (choice === 'pretty') {
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                scene.background = new THREE.Color(0x7ec0ee);
+                scene.fog = new THREE.FogExp2(0x7ec0ee, 0.016);
+                ambientLight.intensity = 0.55;
+            } else if (choice === 'potato') {
+                renderer.setPixelRatio(0.2);
+                scene.background = new THREE.Color(0x354555);
+                scene.fog = new THREE.FogExp2(0x354555, 0.05);
+                worldManager.renderDistance = 2;
+                worldManager.clearAllChunks();
+            }
+            onWindowResize();
+        }
 
-            if (keys['KeyW']) camera.position.addScaledVector(forward, speed);
-            if (keys['KeyS']) camera.position.addScaledVector(forward, -speed);
-            if (keys['KeyA']) camera.position.addScaledVector(right, -speed);
-            if (keys['KeyD']) camera.position.addScaledVector(right, speed);
+        function processMovement(dt) {
+            if (!isGameStarted || isMenuOpen || isChestOpen) return;
+            
+            const cappedDt = Math.min(dt, 50); 
+            const dtFactor = cappedDt / (1000 / 60); 
+            
+            const isFlyingNow = (currentMode === 'CREATIVE_FLY' || activeMods.jetpack);
+            const speed = (currentMode === 'CREATIVE_FLY' ? flySpeed : walkSpeed) * dtFactor;
+            
+            const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).normalize();
+            const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).normalize();
 
-            if (currentMode === 'CREATIVE') {
-                if (keys['Space']) camera.position.y += speed;
-                if (keys['ShiftLeft']) camera.position.y -= speed;
+            let moveDirection = new THREE.Vector3(0, 0, 0);
+            if (keys['KeyW']) moveDirection.add(forward);
+            if (keys['KeyS']) moveDirection.add(-forward);
+            if (keys['KeyA']) moveDirection.add(-right);
+            if (keys['KeyD']) moveDirection.add(right);
+            if (moveDirection.lengthSq() > 0) moveDirection.normalize().multiplyScalar(speed);
+
+            if (isFlyingNow) {
+                camera.position.add(moveDirection);
+                if (keys['Space']) camera.position.y += speed * 0.9;
+                if (keys['ShiftLeft']) camera.position.y -= speed * 0.9;
+                verticalVelocity = 0; 
             } else {
-                verticalVelocity += gravityForce; 
-                camera.position.y += verticalVelocity;
+                const playerRadius = 0.30;
+                const eyeHeight = 1.6;
 
-                const surfaceY = worldManager.getHeight(camera.position.x, camera.position.z);
-                const playerHeight = 2.0; 
+                const nextX = camera.position.x + moveDirection.x;
+                let collideX = false;
+                for (let checkY of [0.2, 0.8, 1.4]) {
+                    if (worldManager.isSolid(nextX + Math.sign(moveDirection.x) * playerRadius, camera.position.y - eyeHeight + checkY, camera.position.z - 0.2) ||
+                        worldManager.isSolid(nextX + Math.sign(moveDirection.x) * playerRadius, camera.position.y - eyeHeight + checkY, camera.position.z + 0.2)) {
+                        collideX = true;
+                        break;
+                    }
+                }
+                if (!collideX) camera.position.x = nextX;
 
-                if (camera.position.y <= surfaceY + playerHeight) {
-                    camera.position.y = surfaceY + playerHeight;
-                    verticalVelocity = 0;
-                    isGrounded = true;
-                } else {
-                    isGrounded = false;
+                const nextZ = camera.position.z + moveDirection.z;
+                let collideZ = false;
+                for (let checkY of [0.2, 0.8, 1.4]) {
+                    if (worldManager.isSolid(camera.position.x - 0.2, camera.position.y - eyeHeight + checkY, nextZ + Math.sign(moveDirection.z) * playerRadius) ||
+                        worldManager.isSolid(camera.position.x + 0.2, camera.position.y - eyeHeight + checkY, nextZ + Math.sign(moveDirection.z) * playerRadius)) {
+                        collideZ = true;
+                        break;
+                    }
+                }
+                if (!collideZ) camera.position.z = nextZ;
+
+                verticalVelocity += gravityForce * dtFactor;
+                camera.position.y += verticalVelocity * dtFactor;
+
+                const playerFootY = camera.position.y - eyeHeight;
+                let groundedThisFrame = false;
+                const footprintSensors = [{x: 0, z: 0}, {x: playerRadius, z: 0}, {x: -playerRadius, z: 0}, {x: 0, z: playerRadius}, {x: 0, z: -playerRadius}];
+
+                if (verticalVelocity <= 0) {
+                    let sensorHit = false;
+                    let highestBlockY = -999;
+                    
+                    for (let i = 0; i < footprintSensors.length; i++) {
+                        const checkX = camera.position.x + footprintSensors[i].x;
+                        const checkZ = camera.position.z + footprintSensors[i].z;
+                        const maxScanDistance = Math.max(0.2, Math.abs(verticalVelocity * dtFactor) + 0.3);
+                        
+                        for (let yOffset = -0.1; yOffset <= maxScanDistance; yOffset += 0.05) {
+                            const testY = playerFootY - yOffset;
+                            if (worldManager.isSolid(checkX, testY, checkZ)) {
+                                const blockY = Math.floor(testY);
+                                if (blockY > highestBlockY) { highestBlockY = blockY; sensorHit = true; }
+                            }
+                        }
+                    }
+                    if (sensorHit) {
+                        camera.position.y = highestBlockY + 1 + eyeHeight;
+                        verticalVelocity = 0;
+                        groundedThisFrame = true;
+                    }
                 }
 
+                isGrounded = groundedThisFrame;
                 if (keys['Space'] && isGrounded) {
                     verticalVelocity = jumpForce;
                     isGrounded = false;
                 }
+            }
+
+            if (camera.position.y < -35 || isNaN(camera.position.y)) {
+                const safeSpawnHeight = worldManager.getHeight(0, 0);
+                camera.position.set(0.5, safeSpawnHeight + 4, 0.5);
+                verticalVelocity = 0;
             }
         }
 
@@ -548,11 +1007,48 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
         }
 
-        function animate() {
+        function animate(timestamp) {
             requestAnimationFrame(animate);
-            processMovement();
-            if(isGameStarted) worldManager.updateChunks(camera.position.x, camera.position.z);
-            renderer.render(scene, camera);
+            
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const elapsed = timestamp - lastFrameTime;
+            const interval = 1000 / targetFps;
+
+            if (elapsed >= interval) {
+                lastFrameTime = timestamp - (elapsed % interval);
+                processMovement(elapsed);
+                
+                if (isGameStarted && !activeMods.freezeTime) {
+                    timeOfDay += 0.001; 
+                    const solarAngle = timeOfDay;
+                    dirLight.position.set(Math.cos(solarAngle) * 30, Math.sin(solarAngle) * 40, Math.sin(solarAngle) * 15);
+                    
+                    const sinFactor = Math.sin(solarAngle);
+                    if (!activeMods.xray) {
+                        if (sinFactor > 0.1) { 
+                            scene.background.setHex(0x5caaff);
+                            if(scene.fog) scene.fog.color.setHex(0x5caaff);
+                            ambientLight.intensity = 0.85;
+                        } else if (sinFactor < -0.1) { 
+                            scene.background.setHex(0x06060f);
+                            if(scene.fog) scene.fog.color.setHex(0x06060f);
+                            ambientLight.intensity = 0.20;
+                        }
+                    }
+                }
+
+                if (isGameStarted) {
+                    worldManager.updateChunks(camera.position.x, camera.position.z);
+                }
+                renderer.render(scene, camera);
+                
+                frameCount++;
+                if (timestamp > lastFpsUpdate + 1000) {
+                    document.getElementById('telemetryFps').innerText = Math.round((frameCount * 1000) / (timestamp - lastFpsUpdate));
+                    frameCount = 0;
+                    lastFpsUpdate = timestamp;
+                }
+            }
         }
 
         init();
